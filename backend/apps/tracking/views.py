@@ -1,111 +1,108 @@
-from rest_framework import generics, permissions, status
-from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.permissions import IsAuthenticated
-from django.utils import timezone
-import math
-from .models import VideoProgress
-from .serializers import VideoProgressSerializer
-from apps.courses.models import Video
+from rest_framework.response import Response
+from rest_framework import status, permissions
+from django.shortcuts import get_object_or_404
 
-class HeartbeatView(APIView):
-    permission_classes = [IsAuthenticated]
+from .models import VideoProgress, Note, ModuleProgress, CourseProgress
+from .serializers import VideoProgressSerializer, ModuleProgressSerializer, CourseProgressSerializer
+from .services import TrackingService
+
+from apps.courses.models import Video, Course
+
+class VideoProgressUpdateView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        video_id = request.data.get('video_id') or request.data.get('video')
+        # We accept 'last_watched_timestamp' as current position
+        current_time = request.data.get('last_watched_timestamp') or request.data.get('watched_seconds')
+        
+        if not video_id or current_time is None:
+            return Response({"error": "Missing video_id or timestamp"}, status=status.HTTP_400_BAD_REQUEST)
+            
+        video = get_object_or_404(Video, id=video_id)
+        
+        # Use Service
+        progress = TrackingService.update_video_progress(
+            user=request.user,
+            video=video,
+            timestamp=float(current_time)
+        )
+        
+        return Response({
+            "status": "updated",
+            "video_id": video.id,
+            "last_watched": progress.last_watched_timestamp,
+            "watch_percentage": progress.watch_percentage,
+            "is_completed": progress.is_completed
+        })
+
+class VideoProgressDetailView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, video_id):
+        # Return progress for a specific video
+        progress = get_object_or_404(VideoProgress, user=request.user, video_id=video_id)
+        serializer = VideoProgressSerializer(progress)
+        return Response(serializer.data)
+
+class NoteListCreateView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def get(self, request):
+        video_id = request.query_params.get('video')
+        if not video_id:
+            return Response([], status=400)
+        notes = Note.objects.filter(user=request.user, video_id=video_id).order_by('timestamp')
+        return Response([{
+            'id': n.id,
+            'content': n.content,
+            'timestamp': n.timestamp,
+            'created_at': n.created_at
+        } for n in notes])
 
     def post(self, request):
         video_id = request.data.get('video')
-        timestamp = request.data.get('last_watched_timestamp')
+        content = request.data.get('content')
+        timestamp = request.data.get('timestamp', 0)
         
-        if not video_id or timestamp is None:
-            return Response({'error': 'Missing video or timestamp'}, status=status.HTTP_400_BAD_REQUEST)
-
-        try:
-            video = Video.objects.get(id=video_id)
-            timestamp = float(timestamp)
-        except (Video.DoesNotExist, ValueError):
-            return Response({'error': 'Invalid video or timestamp'}, status=status.HTTP_400_BAD_REQUEST)
-
-        # Get or Create Progress
-        progress, created = VideoProgress.objects.get_or_create(
+        video = get_object_or_404(Video, id=video_id)
+        note = Note.objects.create(
             user=request.user,
             video=video,
-            defaults={'last_watched_timestamp': 0}
+            content=content,
+            timestamp=timestamp
         )
+        return Response({
+            'id': note.id,
+            'content': note.content,
+            'timestamp': note.timestamp
+        })
 
-        # SECURITY: Validation Logic
-        now = timezone.now()
-        
-        # 1. Rate Limit: Ignore if update is < 5 seconds from last heartbeat (unless it's a new start 0)
-        # We allow 0 to reset or start.
-        if progress.last_heartbeat_at:
-            time_diff = (now - progress.last_heartbeat_at).total_seconds()
-            if not created and time_diff < 4 and timestamp > 5 and not progress.is_completed:
-                # Too frequent updates - likely spam or multiple tabs. Ignore.
-                return Response({'status': 'ignored', 'reason': 'too_fast'})
-
-        # 2. Strict Progression: Cannot jump ahead of max_watched + buffer
-        # Buffer = 15 seconds (allows for network lag/heartbeat interval)
-        allowed_max = progress.max_watched_timestamp + 15
-        
-        # Allow rewinding (timestamp < max), but prevent forward jumping
-        if timestamp > allowed_max and not progress.is_completed:
-             # Detected invalid forward jump
-             print(f"SECURITY WARNING: User {request.user.username} tried to jump to {timestamp}s (Max: {progress.max_watched_timestamp}s)")
-             return Response({
-                 'warning': 'Invalid progress jump detected',
-                 'reset_to': progress.max_watched_timestamp
-             }, status=status.HTTP_409_CONFLICT)
-
-        # Update Progress
-        progress.last_watched_timestamp = timestamp
-        progress.last_heartbeat_at = now
-        
-        # Update Max Reached
-        if timestamp > progress.max_watched_timestamp:
-            progress.max_watched_timestamp = timestamp
-        
-        # Mark Complete if > 90%
-        if progress.max_watched_timestamp >= (video.duration * 0.9):
-            progress.is_completed = True
-            
-        progress.save()
-        
-        # LOGGING (MongoDB)
-        from utils.mongo_log import log_learning_event
-        log_learning_event(
-            user_id=request.user.id,
-            event_type='video_heartbeat',
-            resource_id=video_id,
-            course_id=video.module.course.id,
-            metadata={
-                'position': timestamp,
-                'progress_percent': (timestamp / video.duration * 100) if video.duration else 0,
-                'is_completed': progress.is_completed
-            }
-        )
-        
-        return Response({'status': 'synced', 'completed': progress.is_completed})
-
-class UserProgressListView(generics.ListAPIView):
-    serializer_class = VideoProgressSerializer
+class CourseProgressView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
-    def get_queryset(self):
-        return VideoProgress.objects.filter(user=self.request.user)
-
-from .models import Note
-from .serializers import NoteSerializer
-
-class NoteListCreateView(generics.ListCreateAPIView):
-    serializer_class = NoteSerializer
-    permission_classes = [permissions.IsAuthenticated]
-
-    def get_queryset(self):
-        # Filter notes by video if provided in query params
-        queryset = Note.objects.filter(user=self.request.user)
-        video_id = self.request.query_params.get('video')
-        if video_id:
-            queryset = queryset.filter(video_id=video_id)
-        return queryset
-
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+    def get(self, request, course_id):
+        course = get_object_or_404(Course, id=course_id)
+        
+        # Ensure progress exists (lazy create)
+        # We can't rely just on get_object_or_404(CourseProgress) if it hasn't started
+        # But usually we return 0 progress.
+        
+        course_progress, _ = CourseProgress.objects.get_or_create(user=request.user, course=course)
+        
+        # Also fetch module progresses
+        module_progresses = ModuleProgress.objects.filter(user=request.user, module__course=course)
+        module_serializer = ModuleProgressSerializer(module_progresses, many=True)
+        
+        # Also may need video progresses for this course
+        video_progresses = VideoProgress.objects.filter(user=request.user, video__module__course=course)
+        video_serializer = VideoProgressSerializer(video_progresses, many=True)
+        
+        return Response({
+            "course_id": course.id,
+            "progress_percentage": course_progress.progress_percentage,
+            "is_completed": course_progress.is_completed,
+            "modules": module_serializer.data,
+            "videos": video_serializer.data
+        })

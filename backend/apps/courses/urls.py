@@ -1,11 +1,12 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import CourseListView, CourseDetailView, CourseViewSet, VideoViewSet, ModuleViewSet, BookmarkListView
+from .views import CourseListView, CourseDetailView, CourseViewSet, VideoViewSet, ModuleViewSet, BookmarkListView, CategoryViewSet
 
 router = DefaultRouter()
 router.register(r'manage/courses', CourseViewSet)
 router.register(r'manage/modules', ModuleViewSet)
 router.register(r'manage/videos', VideoViewSet)
+router.register(r'categories', CategoryViewSet)
 
 urlpatterns = [
     path('', CourseListView.as_view(), name='course-list'),

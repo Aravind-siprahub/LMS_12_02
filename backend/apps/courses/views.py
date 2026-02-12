@@ -1,39 +1,63 @@
-from rest_framework import generics, permissions, viewsets
-from .models import Course, Video, Module
+from rest_framework import generics, permissions, viewsets, status
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from .models import Course, Video, Module, Bookmark, CourseCategory
 from .serializers import CourseSerializer, VideoSerializer, ModuleSerializer
+from apps.users.permissions import IsManagerOrAdmin
+
+
+# --- Admin Management ViewSets (admin/manager only) ---
 
 class CourseViewSet(viewsets.ModelViewSet):
     queryset = Course.objects.all().order_by('-created_at')
     serializer_class = CourseSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsManagerOrAdmin]
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
 
+
 class ModuleViewSet(viewsets.ModelViewSet):
     queryset = Module.objects.all().order_by('order_index')
     serializer_class = ModuleSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsManagerOrAdmin]
+
 
 class VideoViewSet(viewsets.ModelViewSet):
     queryset = Video.objects.all().order_by('order_index')
     serializer_class = VideoSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsManagerOrAdmin]
+
+
+# --- Learner-facing Views (any authenticated user) ---
+
+class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = CourseCategory.objects.all()
+    serializer_class = lambda x: x # We need a serializer
+    permission_classes = [permissions.AllowAny]
+
+    def list(self, request, *args, **kwargs):
+        categories = self.get_queryset()
+        data = [{'id': c.id, 'name': c.name, 'slug': c.slug} for c in categories]
+        return Response(data)
 
 class CourseListView(generics.ListAPIView):
-    queryset = Course.objects.all().order_by('-created_at')
     serializer_class = CourseSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        queryset = Course.objects.all().order_by('-created_at')
+        category_slug = self.request.query_params.get('category', None)
+        if category_slug:
+            queryset = queryset.filter(category__slug=category_slug)
+        return queryset
+
 
 class CourseDetailView(generics.RetrieveAPIView):
     queryset = Course.objects.all()
     serializer_class = CourseSerializer
     permission_classes = [permissions.IsAuthenticated]
 
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-from .models import Bookmark
 
 class BookmarkListView(APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -41,7 +65,6 @@ class BookmarkListView(APIView):
     def get(self, request):
         bookmarks = Bookmark.objects.filter(user=request.user)
         courses = [b.course for b in bookmarks]
-        # Context needed for is_completed check
         serializer = CourseSerializer(courses, many=True, context={'request': request})
         return Response(serializer.data)
 

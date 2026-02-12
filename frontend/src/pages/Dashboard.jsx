@@ -105,12 +105,22 @@ const Dashboard = () => {
                     {stats.recent_courses.map((course) => (
                         <Link to={`/courses/${course.id}`} key={course.id} style={{ textDecoration: 'none' }}>
                             <div className="card-minimal card-hover" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-                                <div style={{ height: '160px', background: '#f1f5f9', borderRadius: '8px', marginBottom: '15px', overflow: 'hidden' }}>
+                                <div style={{ height: '160px', background: '#f1f5f9', borderRadius: '8px', marginBottom: '15px', overflow: 'hidden', position: 'relative' }}>
                                     {course.thumbnail ? (
                                         <img src={course.thumbnail.startsWith('http') ? course.thumbnail : `http://127.0.0.1:8000${course.thumbnail}`} alt={course.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                     ) : (
                                         <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
                                             <BookOpen size={40} />
+                                        </div>
+                                    )}
+                                    {/* Percentage Badge */}
+                                    {course.progress_percentage !== undefined && (
+                                        <div style={{
+                                            position: 'absolute', top: '10px', right: '10px',
+                                            background: 'rgba(0,0,0,0.7)', color: 'white',
+                                            padding: '4px 8px', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 'bold'
+                                        }}>
+                                            {Math.round(course.progress_percentage)}%
                                         </div>
                                     )}
                                 </div>

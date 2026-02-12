@@ -1,62 +1,65 @@
-import { LayoutDashboard, BookOpen, Bookmark, Trophy, BarChart2, Award, Zap } from 'lucide-react';
+import { LayoutDashboard, BookOpen, Bookmark, Trophy, BarChart2, Activity, User, LogOut } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { useContext } from 'react';
+import { AuthContext } from '../context/AuthContext';
 
 const Sidebar = () => {
     const location = useLocation();
+    const { user, logout } = useContext(AuthContext);
 
-    const menuItems = [
+    const learnerMenu = [
         { title: 'Dashboard', icon: <LayoutDashboard size={20} />, path: '/' },
         { title: 'My Courses', icon: <BookOpen size={20} />, path: '/courses' },
-        { title: 'Bookmarks', icon: <Bookmark size={20} />, path: '/bookmarks' }, // Placeholder
-        { title: 'Challenges', icon: <Trophy size={20} />, path: '/challenges' }, // Placeholder
-        { title: 'Leaderboards', icon: <BarChart2 size={20} />, path: '/leaderboard' },
-        { title: 'Analytics', icon: <BarChart2 size={20} />, path: '/analytics' },
-        { title: 'Admin Progress', icon: <LayoutDashboard size={20} />, path: '/admin/analytics' },
-        { title: 'Certificates', icon: <Award size={20} />, path: '/profile' },
+        { title: 'Bookmarks', icon: <Bookmark size={20} />, path: '/bookmarks' },
+        { title: 'Challenges', icon: <Trophy size={20} />, path: '/challenges' },
+        { title: 'Leaderboard', icon: <BarChart2 size={20} />, path: '/leaderboard' },
     ];
 
+    const managerMenu = [
+        { title: 'Manager Dashboard', icon: <Activity size={20} />, path: '/manager/dashboard' },
+        { title: 'Profile', icon: <User size={20} />, path: '/profile' },
+    ];
+
+    const adminMenu = [
+        { title: 'Admin Dashboard', icon: <Activity size={20} />, path: '/admin/dashboard' },
+        { title: 'Admin Analytics', icon: <BarChart2 size={20} />, path: '/admin/analytics' },
+        { title: 'Learner Progress', icon: <BarChart2 size={20} />, path: '/admin/learner-progress' },
+        { title: 'Profile', icon: <User size={20} />, path: '/profile' },
+    ];
+
+    // Pick menu based on role
+    let menuItems = learnerMenu;
+    if (user?.role === 'MANAGER') menuItems = managerMenu;
+    if (user?.role === 'ADMIN') menuItems = adminMenu;
+
     return (
-        <div className="animate-fade-in" style={{
-            width: '260px',
-            background: 'var(--bg-sidebar)',
-            height: '100vh',
-            position: 'fixed',
-            left: 0,
-            top: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            padding: '24px',
-            borderRight: '1px solid var(--border)',
-            boxSizing: 'border-box'
-        }}>
+        <div className="w-64 bg-white h-screen fixed left-0 top-0 flex flex-col p-6 border-r border-gray-200 animate-fade-in">
             {/* Logo */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '40px' }}>
-                <div style={{ width: '36px', height: '36px', background: 'var(--primary)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 6px -1px var(--primary-glow)' }}>
-                    <Zap size={20} color="white" fill="white" />
+            <div className="flex items-center gap-3 mb-10">
+                <div className="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center shadow-md">
+                    <BookOpen size={18} color="white" />
                 </div>
                 <div>
-                    <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: '700', color: 'var(--text-main)' }}>InsightEd</h2>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Analytics Engine</span>
+                    <h2 className="text-lg font-bold text-gray-900 leading-tight">LLT</h2>
+                    <span className="text-xs text-gray-400">Learning Tracker</span>
                 </div>
             </div>
 
-            {/* Nav */}
-            <nav style={{ flex: 1 }}>
+            {/* Navigation */}
+            <nav className="flex-1 space-y-1">
                 {menuItems.map((item, idx) => {
-                    const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(item.path));
+                    const isActive = location.pathname === item.path ||
+                        (item.path !== '/' && location.pathname.startsWith(item.path));
                     return (
-                        <Link to={item.path} key={idx} style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '12px',
-                            padding: '12px 16px',
-                            borderRadius: '12px',
-                            marginBottom: '8px',
-                            background: isActive ? '#e0e7ff' : 'transparent', /* Indigo-100 */
-                            color: isActive ? 'var(--primary)' : 'var(--text-muted)',
-                            fontWeight: isActive ? '600' : '500',
-                            transition: 'all 0.2s'
-                        }}>
+                        <Link
+                            to={item.path}
+                            key={idx}
+                            className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200
+                                ${isActive
+                                    ? 'bg-indigo-50 text-indigo-600 font-semibold'
+                                    : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
+                                }`}
+                        >
                             {item.icon}
                             {item.title}
                         </Link>
@@ -64,20 +67,23 @@ const Sidebar = () => {
                 })}
             </nav>
 
-            {/* Bottom Storage Widget (Mock) */}
-            <div style={{ background: '#f8fafc', padding: '16px', borderRadius: '16px', marginBottom: '20px', border: '1px solid var(--border)' }}>
-                <h4 style={{ margin: '0 0 8px 0', fontSize: '0.85rem', color: 'var(--text-main)', fontWeight: '600' }}>STORAGE</h4>
-                <div style={{ height: '6px', background: '#e2e8f0', borderRadius: '3px', marginBottom: '8px' }}>
-                    <div style={{ width: '75%', height: '100%', background: 'var(--primary)', borderRadius: '3px' }}></div>
+            {/* Role badge at bottom */}
+            <div className="mt-4 px-4 py-3 bg-gray-50 rounded-xl border border-gray-100 flex justify-between items-center">
+                <div className="overflow-hidden">
+                    <p className="text-xs text-gray-400">Signed in as</p>
+                    <p className="text-sm font-semibold text-gray-700 truncate max-w-[100px]">{user?.username || '—'}</p>
+                    <span className="inline-block mt-1 px-2 py-0.5 bg-indigo-100 text-indigo-600 text-xs font-medium rounded-full">
+                        {user?.role || '—'}
+                    </span>
                 </div>
-                <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>7.5GB of 10GB used</p>
+                <button
+                    onClick={logout}
+                    className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors ml-2"
+                    title="Log Out"
+                >
+                    <LogOut size={18} />
+                </button>
             </div>
-
-            {/* Upgrade Button */}
-            <button className="btn-primary" style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                <Zap size={16} fill="white" /> Upgrade to Pro
-            </button>
-
         </div>
     );
 };

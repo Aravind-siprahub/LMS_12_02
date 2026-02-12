@@ -22,12 +22,9 @@ const Signup = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (formData.role === 'admin') return;
-
         setLoading(true);
         try {
-            await api.post('auth/register/', formData); // Sending full_name too
-            // Could add toast here
+            await api.post('auth/register/', formData);
             navigate('/login');
         } catch (error) {
             setErrors({ form: error.response?.data?.error || "Registration failed" });
@@ -37,158 +34,114 @@ const Signup = () => {
     };
 
     return (
-        <div style={{
-            minHeight: '100vh',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: '#f8fafc',
-            fontFamily: "'Inter', sans-serif"
-        }}>
-            <div style={{
-                background: 'white',
-                padding: '48px',
-                borderRadius: '16px',
-                boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
-                width: '100%',
-                maxWidth: '480px'
-            }}>
-                <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', background: '#e0e7ff', borderRadius: '12px', marginBottom: '16px' }}>
-                        <BookOpen size={24} color="#4f46e5" />
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 to-blue-50 font-inter p-4">
+            <div className="bg-white p-8 md:p-12 rounded-2xl shadow-xl w-full max-w-lg border border-white/50 backdrop-blur-sm my-8 animate-fade-in">
+                <div className="text-center mb-8">
+                    <div className="inline-flex items-center justify-center w-12 h-12 bg-indigo-100 rounded-xl mb-4 text-indigo-600 shadow-sm">
+                        <BookOpen size={24} />
                     </div>
-                    <h1 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#1e293b', margin: '0 0 8px 0' }}>Create an account</h1>
-                    <p style={{ color: '#64748b', fontSize: '0.95rem' }}>Join LearningTracker today</p>
+                    <h1 className="text-2xl font-bold text-gray-900 mb-2">Create an account</h1>
+                    <p className="text-gray-500 text-sm">Join LearningTracker today</p>
                 </div>
 
                 {errors.form && (
-                    <div style={{
-                        background: '#fef2f2', border: '1px solid #fee2e2', color: '#ef4444',
-                        padding: '12px', borderRadius: '8px', marginBottom: '24px',
-                        fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '8px'
-                    }}>
-                        <AlertCircle size={16} />
-                        {errors.form}
+                    <div className="bg-red-50 border border-red-100 text-red-600 p-3 rounded-lg mb-6 flex items-center gap-2 text-sm animate-fade-in">
+                        <AlertCircle size={16} className="shrink-0" />
+                        <span>{errors.form}</span>
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit} className="space-y-5">
                     {/* Full Name */}
-                    <div style={{ marginBottom: '20px' }}>
-                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.875rem', fontWeight: '500', color: '#334155' }}>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1.5">
                             Full Name
                         </label>
-                        <div style={{ position: 'relative' }}>
-                            <User size={18} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '12px' }} />
+                        <div className="relative group">
+                            <User size={18} className="absolute left-3 top-3.5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
                             <input
                                 type="text"
                                 name="full_name"
                                 value={formData.full_name}
                                 onChange={handleChange}
                                 placeholder="John Doe"
-                                style={{
-                                    width: '100%', padding: '10px 10px 10px 40px',
-                                    borderRadius: '8px', border: '1px solid #cbd5e1',
-                                    fontSize: '0.95rem', outline: 'none'
-                                }}
+                                className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all bg-gray-50 focus:bg-white"
                                 required
                             />
                         </div>
                     </div>
 
                     {/* Email */}
-                    <div style={{ marginBottom: '20px' }}>
-                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.875rem', fontWeight: '500', color: '#334155' }}>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1.5">
                             Email Address
                         </label>
-                        <div style={{ position: 'relative' }}>
-                            <Mail size={18} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '12px' }} />
+                        <div className="relative group">
+                            <Mail size={18} className="absolute left-3 top-3.5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
                             <input
                                 type="email"
                                 name="email"
                                 value={formData.email}
                                 onChange={handleChange}
                                 placeholder="john@example.com"
-                                style={{
-                                    width: '100%', padding: '10px 10px 10px 40px',
-                                    borderRadius: '8px', border: '1px solid #cbd5e1',
-                                    fontSize: '0.95rem', outline: 'none'
-                                }}
+                                className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all bg-gray-50 focus:bg-white"
                                 required
                             />
                         </div>
                     </div>
 
                     {/* Username */}
-                    <div style={{ marginBottom: '20px' }}>
-                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.875rem', fontWeight: '500', color: '#334155' }}>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1.5">
                             Username
                         </label>
-                        <div style={{ position: 'relative' }}>
-                            <User size={18} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '12px' }} />
+                        <div className="relative group">
+                            <User size={18} className="absolute left-3 top-3.5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
                             <input
                                 type="text"
                                 name="username"
                                 value={formData.username}
                                 onChange={handleChange}
                                 placeholder="johndoe"
-                                style={{
-                                    width: '100%', padding: '10px 10px 10px 40px',
-                                    borderRadius: '8px', border: '1px solid #cbd5e1',
-                                    fontSize: '0.95rem', outline: 'none'
-                                }}
+                                className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all bg-gray-50 focus:bg-white"
                                 required
                             />
                         </div>
                     </div>
 
                     {/* Role Dropdown */}
-                    <div style={{ marginBottom: '20px' }}>
-                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.875rem', fontWeight: '500', color: '#334155' }}>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1.5">
                             Role
                         </label>
-                        <div style={{ position: 'relative' }}>
+                        <div className="relative group">
                             <select
                                 name="role"
                                 value={formData.role}
                                 onChange={handleChange}
-                                style={{
-                                    width: '100%', padding: '10px 16px',
-                                    borderRadius: '8px', border: '1px solid #cbd5e1',
-                                    fontSize: '0.95rem', outline: 'none', appearance: 'none', background: 'white',
-                                    cursor: 'pointer'
-                                }}
+                                className="w-full pl-4 pr-10 py-3 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all bg-gray-50 focus:bg-white appearance-none cursor-pointer"
                             >
                                 <option value="learner">Learner</option>
-                                <option value="admin">Admin</option>
+                                <option value="manager">Manager</option>
                             </select>
-                            <ChevronDown size={18} color="#94a3b8" style={{ position: 'absolute', right: '12px', top: '12px', pointerEvents: 'none' }} />
+                            <ChevronDown size={18} className="absolute right-3 top-3.5 text-gray-400 pointer-events-none" />
                         </div>
-                        {formData.role === 'admin' && (
-                            <div style={{ marginTop: '8px', fontSize: '0.85rem', color: '#991b1b', background: '#fee2e2', padding: '8px', borderRadius: '6px' }}>
-                                Admin accounts are created by system administrators only.
-                            </div>
-                        )}
                     </div>
 
                     {/* Password */}
-                    <div style={{ marginBottom: '32px' }}>
-                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.875rem', fontWeight: '500', color: '#334155' }}>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1.5">
                             Password
                         </label>
-                        <div style={{ position: 'relative' }}>
-                            <Lock size={18} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '12px' }} />
+                        <div className="relative group">
+                            <Lock size={18} className="absolute left-3 top-3.5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
                             <input
                                 type="password"
                                 name="password"
                                 value={formData.password}
                                 onChange={handleChange}
                                 placeholder="At least 8 characters"
-                                style={{
-                                    width: '100%', padding: '10px 10px 10px 40px',
-                                    borderRadius: '8px', border: '1px solid #cbd5e1',
-                                    fontSize: '0.95rem', outline: 'none'
-                                }}
+                                className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all bg-gray-50 focus:bg-white"
                                 required
                                 minLength={8}
                             />
@@ -197,31 +150,33 @@ const Signup = () => {
 
                     <button
                         type="submit"
-                        disabled={loading || formData.role === 'admin'}
-                        style={{
-                            width: '100%',
-                            padding: '12px',
-                            background: formData.role === 'admin' ? '#cbd5e1' : '#4f46e5',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '8px',
-                            fontSize: '1rem',
-                            fontWeight: '600',
-                            cursor: formData.role === 'admin' ? 'not-allowed' : 'pointer',
-                        }}
+                        disabled={loading}
+                        className={`w-full py-3 px-4 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 ${loading
+                            ? 'opacity-50 cursor-not-allowed bg-slate-400 hover:bg-slate-400 shadow-none'
+                            : 'hover:bg-indigo-700'
+                            }`}
                     >
-                        {loading ? 'Creating...' : 'Create account'}
+                        {loading ? (
+                            <>
+                                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                <span>Creating...</span>
+                            </>
+                        ) : 'Create account'}
                     </button>
                 </form>
 
-                <div style={{ textAlign: 'center', marginTop: '32px' }}>
-                    <p style={{ color: '#64748b', fontSize: '0.9rem' }}>
+                <div className="text-center mt-8">
+                    <p className="text-gray-500 text-sm">
                         Already have an account?{' '}
-                        <Link to="/login" style={{ color: '#4f46e5', fontWeight: '600', textDecoration: 'none' }}>
+                        <Link to="/login" className="text-indigo-600 font-semibold hover:text-indigo-700 transition-colors">
                             Sign in
                         </Link>
                     </p>
                 </div>
+            </div>
+            {/* Simple footer */}
+            <div className="absolute bottom-6 text-gray-400 text-xs text-center w-full pointer-events-none">
+                &copy; {new Date().getFullYear()} LearningTracker. All rights reserved.
             </div>
         </div>
     );

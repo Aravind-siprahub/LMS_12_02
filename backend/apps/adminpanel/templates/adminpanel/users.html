@@ -1,0 +1,136 @@
+{% extends 'adminpanel/base.html' %}
+
+{% block title %}Users{% endblock %}
+{% block header_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <!-- Toolbar -->
+    <div class="p-6 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <form method="get" class="flex flex-1 gap-4 max-w-2xl">
+            <div class="relative flex-1">
+                <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                <input type="text" name="q" value="{{ search_query }}" placeholder="Search by name or email..."
+                    class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+            </div>
+            <select name="role"
+                class="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                onchange="this.form.submit()">
+                <option value="">All Roles</option>
+                <option value="LEARNER" {% if role_filter=='LEARNER' %}selected{% endif %}>Learner</option>
+                <option value="ADMIN" {% if role_filter=='ADMIN' %}selected{% endif %}>Admin</option>
+            </select>
+        </form>
+        <button
+            class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors flex items-center gap-2">
+            <i class="fas fa-plus"></i> Add User
+        </button>
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead class="bg-gray-50 text-gray-500 text-xs uppercase border-b border-gray-100">
+                <tr>
+                    <th class="px-6 py-4 font-medium">User</th>
+                    <th class="px-6 py-4 font-medium">Role</th>
+                    <th class="px-6 py-4 font-medium">Status</th>
+                    <th class="px-6 py-4 font-medium">Date Joined</th>
+                    <th class="px-6 py-4 font-medium">Last Login</th>
+                    <th class="px-6 py-4 font-medium text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for user in users %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-bold text-sm">
+                                {{ user.username|make_list|first|upper }}
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900 text-sm">{{ user.username }}</p>
+                                <p class="text-xs text-gray-500">{{ user.email }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span
+                            class="px-2 py-1 rounded text-xs font-semibold {% if user.role == 'ADMIN' %}bg-purple-100 text-purple-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+                            {{ user.role }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if user.is_active %}
+                        <span
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700">
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span> Active
+                        </span>
+                        {% else %}
+                        <span
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700">
+                            <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span> Inactive
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">
+                        {{ user.date_joined|date:"M d, Y" }}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">
+                        {{ user.last_login|date:"M d, Y H:i"|default:"Never" }}
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end gap-2">
+                            <a href="{% url 'adminpanel:user_update' user.pk %}"
+                                class="p-1.5 text-gray-400 hover:text-indigo-600 transition-colors" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'adminpanel:user_delete' user.pk %}"
+                                class="p-1.5 text-gray-400 hover:text-red-600 transition-colors" title="Delete">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                        <div class="flex flex-col items-center justify-center">
+                            <i class="fas fa-search text-gray-300 text-4xl mb-3"></i>
+                            <p class="text-lg font-medium text-gray-900">No users found</p>
+                            <p class="text-sm">Try adjusting your search or filters.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
+        <span class="text-sm text-gray-500">
+            Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+        <div class="flex gap-1">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}"
+                class="px-3 py-1 border border-gray-200 rounded text-sm hover:bg-gray-50 text-gray-600">Previous</a>
+            {% else %}
+            <span
+                class="px-3 py-1 border border-gray-200 rounded text-sm text-gray-300 cursor-not-allowed">Previous</span>
+            {% endif %}
+
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}"
+                class="px-3 py-1 border border-gray-200 rounded text-sm hover:bg-gray-50 text-gray-600">Next</a>
+            {% else %}
+            <span class="px-3 py-1 border border-gray-200 rounded text-sm text-gray-300 cursor-not-allowed">Next</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

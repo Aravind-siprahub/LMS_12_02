@@ -1,0 +1,138 @@
+{% extends 'adminpanel/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block header_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Metric Card 1 -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-gray-500 text-sm font-medium">Total Users</h3>
+            <span class="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                <i class="fas fa-users"></i>
+            </span>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">{{ metrics.total_users }}</p>
+        <p class="text-xs text-green-600 mt-1 flex items-center gap-1">
+            <i class="fas fa-arrow-up"></i> {{ metrics.new_signups }} new (7d)
+        </p>
+    </div>
+
+    <!-- Metric Card 2 -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-gray-500 text-sm font-medium">Active Users</h3>
+            <span class="p-2 bg-green-50 text-green-600 rounded-lg">
+                <i class="fas fa-user-check"></i>
+            </span>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">{{ metrics.active_users }}</p>
+        <p class="text-xs text-gray-400 mt-1">Currently active accounts</p>
+    </div>
+
+    <!-- Metric Card 3 -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-gray-500 text-sm font-medium">Total Courses</h3>
+            <span class="p-2 bg-purple-50 text-purple-600 rounded-lg">
+                <i class="fas fa-book-open"></i>
+            </span>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">{{ metrics.total_courses }}</p>
+        <p class="text-xs text-gray-400 mt-1">Published courses</p>
+    </div>
+
+    <!-- Metric Card 4 -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-gray-500 text-sm font-medium">Completion Rate</h3>
+            <span class="p-2 bg-orange-50 text-orange-600 rounded-lg">
+                <i class="fas fa-chart-line"></i>
+            </span>
+        </div>
+        <p class="text-2xl font-bold text-gray-900">{{ metrics.completion_rate }}%</p>
+        <p class="text-xs text-gray-400 mt-1">Avg. across all learners</p>
+    </div>
+</div>
+
+<!-- Recent Activity & Charts Area -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Recent Users List -->
+    <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-6 border-b border-gray-50 flex justify-between items-center">
+            <h3 class="font-bold text-gray-800">Recent Signups</h3>
+            <a href="#" class="text-sm text-indigo-600 hover:underline">View All</a>
+        </div>
+        <table class="w-full text-left">
+            <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                <tr>
+                    <th class="px-6 py-3 font-medium">User</th>
+                    <th class="px-6 py-3 font-medium">Role</th>
+                    <th class="px-6 py-3 font-medium">Date Joined</th>
+                    <th class="px-6 py-3 font-medium text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for user in recent_users %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-xs">
+                                {{ user.username|make_list|first|upper }}
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900 text-sm">{{ user.username }}</p>
+                                <p class="text-xs text-gray-500">{{ user.email }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span
+                            class="px-2 py-1 rounded text-xs font-semibold {% if user.is_staff %}bg-purple-100 text-purple-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+                            {{ user.role }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">
+                        {{ user.date_joined|date:"M d, Y" }}
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <button class="text-gray-400 hover:text-indigo-600">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="px-6 py-8 text-center text-gray-500">No recent users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Quick Actions / Status -->
+    <div
+        class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-xl shadow-lg text-white p-6 relative overflow-hidden">
+        <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-white opacity-10 rounded-full blur-xl"></div>
+        <h3 class="font-bold text-lg mb-2 relative z-10">Admin Actions</h3>
+        <p class="text-indigo-100 text-sm mb-6 relative z-10">Quickly manage your LMS content and users.</p>
+
+        <div class="space-y-3 relative z-10">
+            <button
+                class="w-full bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-sm p-3 rounded-lg flex items-center gap-3 transition-colors text-sm">
+                <i class="fas fa-user-plus"></i> Add New User
+            </button>
+            <button
+                class="w-full bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-sm p-3 rounded-lg flex items-center gap-3 transition-colors text-sm">
+                <i class="fas fa-plus-circle"></i> Create Course
+            </button>
+            <button
+                class="w-full bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-sm p-3 rounded-lg flex items-center gap-3 transition-colors text-sm">
+                <i class="fas fa-download"></i> Export Reports
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

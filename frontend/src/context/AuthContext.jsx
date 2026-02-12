@@ -17,6 +17,7 @@ export const AuthProvider = ({ children }) => {
                 } catch (error) {
                     console.error("Auth check failed", error);
                     localStorage.removeItem('access_token');
+                    localStorage.removeItem('refresh_token');
                 }
             }
             setLoading(false);
@@ -24,15 +25,26 @@ export const AuthProvider = ({ children }) => {
         checkAuth();
     }, []);
 
-    const login = async (username, password) => {
-        const response = await api.post('auth/login/', { username, password });
+    /**
+     * Secure login.
+     * @param {string} username
+     * @param {string} password
+     * @param {string} [loginType] - Optional: "Learner" or "Manager" (sent as X-Login-Type header)
+     */
+    const login = async (username, password, loginType = '') => {
+        const headers = {};
+        if (loginType) {
+            headers['X-Login-Type'] = loginType;
+        }
+
+        const response = await api.post('auth/login/', { username, password }, { headers });
         localStorage.setItem('access_token', response.data.access);
         localStorage.setItem('refresh_token', response.data.refresh);
 
-        // Fetch full profile immediately
+        // Fetch full profile (role comes from DB via profile endpoint)
         const profileRes = await api.get('auth/profile/');
         setUser(profileRes.data);
-        return profileRes.data; // Return user data for redirect logic
+        return profileRes.data;
     };
 
     const logout = () => {

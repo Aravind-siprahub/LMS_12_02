@@ -4,6 +4,7 @@ from django.db import models
 class User(AbstractUser):
     class Role(models.TextChoices):
         ADMIN = 'ADMIN', 'Admin'
+        MANAGER = 'MANAGER', 'Manager'
         LEARNER = 'LEARNER', 'Learner'
 
     role = models.CharField(max_length=50, choices=Role.choices, default=Role.LEARNER)

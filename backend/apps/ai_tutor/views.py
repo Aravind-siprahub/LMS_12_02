@@ -1,3 +1,6 @@
+# NOTE: AI Tutor is a future enhancement (PRD Section 11).
+# This is a placeholder — not part of the core MVP.
+
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status

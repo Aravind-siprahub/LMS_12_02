@@ -56,7 +56,10 @@ INSTALLED_APPS = [
     'apps.quiz',
     'apps.gamification',
     'apps.ai_tutor',
+    'apps.analytics',
+    'apps.adminpanel',
 ]
+
 
 AUTH_USER_MODEL = 'users.User'
 
@@ -77,7 +80,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR.parent / 'frontend/dist'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -98,11 +101,21 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': env.db(
+        'DATABASE_URL',
+        default=f'sqlite:///{BASE_DIR / "db.sqlite3"}'
+    )
 }
+
+# Supabase Connection Pooler (transaction mode) settings
+if 'postgresql' in DATABASES['default'].get('ENGINE', ''):
+    DATABASES['default'].update({
+        'CONN_MAX_AGE': 0,           # No persistent connections with pooler
+        'CONN_HEALTH_CHECKS': True,  # Verify connection before use
+        'OPTIONS': {
+            'sslmode': 'require',    # SSL required for Supabase
+        },
+    })
 
 
 # Authentication Backends
@@ -149,8 +162,16 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+STATICFILES_DIRS = [
+    BASE_DIR.parent / 'frontend/dist',
+]
 
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:5175',
+    'http://127.0.0.1:5175',
+]
 
 
 from datetime import timedelta
@@ -173,10 +194,10 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 JAZZMIN_SETTINGS = {
-    "site_title": "InsightEd Admin",
-    "site_header": "InsightEd",
-    "site_brand": "InsightEd",
-    "welcome_sign": "Welcome to InsightEd Admin",
+    "site_title": "LLT Admin",
+    "site_header": "LLT",
+    "site_brand": "LLT",
+    "welcome_sign": "Welcome to LLT Admin",
     "copyright": "Antigravity",
     "search_model": "users.User",
     "user_avatar": None,

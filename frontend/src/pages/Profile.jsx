@@ -1,7 +1,7 @@
 import { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
-import { User, Mail, Award, Clock, BookOpen, BarChart2 } from 'lucide-react';
+import { User, Mail, CheckCircle, Clock, BookOpen, BarChart2 } from 'lucide-react';
 
 const Profile = () => {
     const { user } = useContext(AuthContext);
@@ -19,7 +19,7 @@ const Profile = () => {
 
     const stats = [
         { label: 'Courses', value: profileData?.total_courses || 0, icon: <BookOpen color="#a855f7" />, color: 'rgba(168, 85, 247, 0.1)' },
-        { label: 'Completed', value: profileData?.completed_count || 0, icon: <Award color="#34d399" />, color: 'rgba(52, 211, 153, 0.1)' },
+        { label: 'Completed', value: profileData?.completed_count || 0, icon: <CheckCircle color="#34d399" />, color: 'rgba(52, 211, 153, 0.1)' },
         { label: 'Hours', value: '12.5', icon: <Clock color="#fbbf24" />, color: 'rgba(251, 191, 36, 0.1)' }, // Mock data
         { label: 'XP', value: '12,450', icon: <BarChart2 color="#f472b6" />, color: 'rgba(244, 114, 182, 0.1)' },
     ];

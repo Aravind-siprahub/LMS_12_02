@@ -5,15 +5,28 @@ import { BookOpen, Search, Filter } from 'lucide-react';
 
 const Courses = () => {
     const [courses, setCourses] = useState([]);
+    const [categories, setCategories] = useState([]);
+    const [selectedCategory, setSelectedCategory] = useState(null);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
 
     useEffect(() => {
-        api.get('courses/')
+        // Fetch Categories
+        api.get('categories/')
+            .then(res => setCategories(res.data))
+            .catch(err => console.error("Failed to fetch categories", err));
+    }, []);
+
+    useEffect(() => {
+        setLoading(true);
+        const params = {};
+        if (selectedCategory) params.category = selectedCategory;
+
+        api.get('courses/', { params })
             .then(res => setCourses(res.data))
             .catch(err => console.error(err))
             .finally(() => setLoading(false));
-    }, []);
+    }, [selectedCategory]);
 
     const filteredCourses = courses.filter(course =>
         course.title.toLowerCase().includes(searchTerm.toLowerCase())
@@ -46,6 +59,43 @@ const Courses = () => {
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
+            </div>
+
+            {/* Category Filter */}
+            <div style={{ display: 'flex', gap: '10px', marginBottom: '30px', overflowX: 'auto', paddingBottom: '5px' }}>
+                <button
+                    onClick={() => setSelectedCategory(null)}
+                    style={{
+                        padding: '8px 16px',
+                        borderRadius: '20px',
+                        border: '1px solid var(--border)',
+                        background: selectedCategory === null ? 'var(--primary)' : 'white',
+                        color: selectedCategory === null ? 'white' : 'var(--text-main)',
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap',
+                        transition: 'all 0.2s'
+                    }}
+                >
+                    All
+                </button>
+                {categories.map(cat => (
+                    <button
+                        key={cat.id}
+                        onClick={() => setSelectedCategory(cat.slug)}
+                        style={{
+                            padding: '8px 16px',
+                            borderRadius: '20px',
+                            border: '1px solid var(--border)',
+                            background: selectedCategory === cat.slug ? 'var(--primary)' : 'white',
+                            color: selectedCategory === cat.slug ? 'white' : 'var(--text-main)',
+                            cursor: 'pointer',
+                            whiteSpace: 'nowrap',
+                            transition: 'all 0.2s'
+                        }}
+                    >
+                        {cat.name}
+                    </button>
+                ))}
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '24px' }}>

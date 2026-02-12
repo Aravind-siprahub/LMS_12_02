@@ -1,0 +1,106 @@
+{% extends 'adminpanel/base.html' %}
+
+{% block title %}Reports{% endblock %}
+{% block header_title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 gap-8">
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 class="text-gray-500 text-sm font-medium mb-2">Total Enrollments</h3>
+            <p class="text-3xl font-bold text-gray-900">{{ metrics.total_courses }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 class="text-gray-500 text-sm font-medium mb-2">Total Completions</h3>
+            <p class="text-3xl font-bold text-gray-900">{{ metrics.completion_rate }}%</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 class="text-gray-500 text-sm font-medium mb-2">Active Learners</h3>
+            <p class="text-3xl font-bold text-gray-900">{{ metrics.active_users }}</p>
+        </div>
+    </div>
+
+    <!-- Course Performance Table -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-6 border-b border-gray-50">
+            <h3 class="font-bold text-gray-800">Course Performance</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-gray-50 text-gray-500 text-xs uppercase border-b border-gray-100">
+                    <tr>
+                        <th class="px-6 py-4 font-medium">Course Name</th>
+                        <th class="px-6 py-4 font-medium">Category</th>
+                        <th class="px-6 py-4 font-medium text-center">Enrolled</th>
+                        <th class="px-6 py-4 font-medium text-center">Completed</th>
+                        <th class="px-6 py-4 font-medium text-center">Completion Rate</th>
+                        <th class="px-6 py-4 font-medium">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    {% for course in courses %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-10 h-10 rounded bg-indigo-50 flex items-center justify-center text-indigo-600">
+                                    <i class="fas fa-book-open"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900">{{ course.title }}</p>
+                                    <p class="text-xs text-gray-500">{{ course.modules.count }} Modules</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-center text-gray-700 font-medium">
+                            {{ course.enrolled_count }}
+                        </td>
+                        <td class="px-6 py-4 text-center text-gray-700 font-medium">
+                            {{ course.completed_count }}
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+                                    {% if course.enrolled_count > 0 %}
+                                    <div class="h-full bg-green-500 rounded-full"
+                                        style="width: {% widthratio course.completed_count course.enrolled_count 100 %}%">
+                                    </div>
+                                    {% else %}
+                                    <div class="h-full bg-gray-200 rounded-full" style="width: 0%"></div>
+                                    {% endif %}
+                                </div>
+                                <span class="text-xs font-medium text-gray-600">
+                                    {% if course.enrolled_count > 0 %}
+                                    {% widthratio course.completed_count course.enrolled_count 100 %}%
+                                    {% else %}
+                                    0%
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if course.is_published %}
+                            <span
+                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
+                                Published
+                            </span>
+                            {% else %}
+                            <span
+                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                                Draft
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-8 text-center text-gray-500">No courses data available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

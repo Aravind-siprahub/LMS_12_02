@@ -1,0 +1,7 @@
+Col: id (Type: INTEGER, NotNull: 1, Default: None)
+Col: title (Type: varchar(200), NotNull: 1, Default: None)
+Col: description (Type: TEXT, NotNull: 1, Default: None)
+Col: created_at (Type: datetime, NotNull: 1, Default: None)
+Col: module_id (Type: bigint, NotNull: 1, Default: None)
+
+NOT FOUND: auto_generate column does not exist.

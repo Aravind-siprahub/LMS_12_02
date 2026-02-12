@@ -17,3 +17,14 @@ dist/
 .vscode/
 *.swp
 *.swo
+
+# System / Agent
+.agent/
+.gemini/
+.antigravity/
+
+# Documentation (Exclude unnecessary md, keep guides)
+# Note: User requested to filter unnecessary md, but keep guides.
+# We will not ignore *.md globally to ensure guides are kept, 
+# but we will ignore specific known unnecessary ones if any exist.
+# For now, explicit ignores for system folders covers most "unnecessary" things.

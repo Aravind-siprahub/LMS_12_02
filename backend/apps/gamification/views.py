@@ -9,7 +9,7 @@ from .models import DailyStudyLog, Challenge, UserChallengeProgress
 from .serializers import DailyStudyLogSerializer, LeaderboardUserSerializer, ChallengeSerializer
 from apps.courses.models import Course, Bookmark
 from apps.courses.serializers import CourseSerializer
-from apps.tracking.models import VideoProgress, CourseCompletion
+# Imports moved to local scope
 
 User = get_user_model()
 
@@ -31,6 +31,7 @@ class DashboardStatsView(APIView):
         activity_data = DailyStudyLogSerializer(logs, many=True).data
 
         # 3. Course Progress
+        from apps.tracking.models import VideoProgress
         completed_lessons = VideoProgress.objects.filter(user=user, is_completed=True).count()
         # Mocking total lessons for now or calculating query
         # For simplicity, we just return the count

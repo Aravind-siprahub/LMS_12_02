@@ -1,11 +1,9 @@
 from django.urls import path
-from .views import HeartbeatView, UserProgressListView, NoteListCreateView
-from .views_cert import generate_certificate_pdf, DownloadCertificateView
+from .views import VideoProgressUpdateView, VideoProgressDetailView, NoteListCreateView, CourseProgressView
 
 urlpatterns = [
-    path('update/', HeartbeatView.as_view(), name='progress-update'),
-    path('list/', UserProgressListView.as_view(), name='progress-list'),
-    path('notes/', NoteListCreateView.as_view(), name='note-list-create'),
-    # New PDF Certificate Download
-    path('certificate/download/<int:course_id>/', DownloadCertificateView.as_view(), name='download-certificate'),
+    path('video-progress/', VideoProgressUpdateView.as_view(), name='video-progress-update'),
+    path('detail/<int:video_id>/', VideoProgressDetailView.as_view(), name='video-progress-detail'),
+    path('course-progress/<int:course_id>/', CourseProgressView.as_view(), name='course-progress'),
+    path('notes/', NoteListCreateView.as_view(), name='notes-list-create'),
 ]

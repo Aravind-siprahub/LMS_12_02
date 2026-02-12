@@ -1,30 +1,16 @@
-"""
-URL configuration for config project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/6.0/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
 from django.contrib import admin
-from django.urls import path, include
-
+from django.urls import path, include, re_path
+from django.views.generic import TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
 from .views import api_root
+from apps.adminpanel.views import LearnerProgressView
 
 urlpatterns = [
     path('', api_root, name='api-root'),
     path('api/', api_root, name='api-root-redirect'),
     path('nested_admin/', include('nested_admin.urls')),
+    path('adminpanel/', include('apps.adminpanel.urls')),
     path('admin/', admin.site.urls),
     path('api/auth/', include('apps.users.urls')),
     path('api/courses/', include('apps.courses.urls')),
@@ -33,11 +19,15 @@ urlpatterns = [
     path('api/gamification/', include('apps.gamification.urls')),
     path('api/ai/', include('apps.ai_tutor.urls')),
     path('api/analytics/', include('apps.analytics.urls')),
+    path('api/admin/learner-progress/', LearnerProgressView.as_view(), name='learner-progress'),
 ]
-
-from django.conf import settings
-from django.conf.urls.static import static
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# Catch-all for React frontend — MUST be last.
+# Excludes /api/ so mistyped API URLs return proper 404 errors.
+urlpatterns += [
+    re_path(r'^(?!api/).*$', TemplateView.as_view(template_name='index.html')),
+]
 
